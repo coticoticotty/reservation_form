@@ -510,6 +510,7 @@
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbybpSwSnx1e2sy89IQpjwV2Ye99cXXSqg6kGMAZ21joBcpj7FC2Ujif5QhbDXVeewsB/exec";
   const WAITLIST_THRESHOLD = 10; // 満席の日程がこの件数以上になったらキャンセル待ち案内を表示
   let tourData = [];
+  let needsGearSize = true; // 身長・靴サイズの入力が必要か（ツアーごとに切り替え）
   let filteredTours = [];
   let calendarViewDate = new Date();
   let selectedTourValue = null;
@@ -757,6 +758,7 @@ window.onload = function() {
     if (!tour || tour.disabled) return;
 
     selectedTourValue = value;
+    needsGearSize = !tour.skipGearSize;
     document.getElementById('tourName').value = tour.tourName;
     document.getElementById('tourDate').value = tour.date;
     document.getElementById('tourValue').value = tour.value;
@@ -806,7 +808,11 @@ window.onload = function() {
     const meetingEl = document.getElementById('policyMeeting');
     if (meetingEl && (tour.location || tour.time || tour.onsiteLocation)) {
       let html = escapeHtml(tour.location || '') + ' ' + escapeHtml(tour.time || '') + '集合<br>';
-      html += '同駅 16時半解散<br>';
+      if (tour.dismissLocation || tour.dismissTime) {
+        html += escapeHtml(tour.dismissLocation || '同駅') + ' ' + escapeHtml(tour.dismissTime || '') + '解散<br>';
+      } else {
+        html += '同駅 16時半解散<br>';
+      }
       if (tour.onsiteLocation) {
         const locText = tour.mapLink
           ? `<a href="${escapeHtml(tour.mapLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tour.onsiteLocation)}</a>`
@@ -864,12 +870,14 @@ window.onload = function() {
 
   function generateParticipantFields(num) {
     const container = document.getElementById('participantContainer');
+    const prev = [...container.querySelectorAll('.participant-card')].map(card => ({
+      name: (card.querySelector('.p-name') || {}).value || '',
+      height: (card.querySelector('.p-height') || {}).value || '',
+      shoe: (card.querySelector('.p-shoe') || {}).value || ''
+    }));
     container.innerHTML = '<h3>参加者情報</h3>';
     for (let i = 1; i <= num; i++) {
-      container.innerHTML += `
-        <div class="participant-card">
-          <label>${i}人目の氏名</label>
-          <input type="text" class="p-name" maxlength="50" required>
+      const gear = needsGearSize ? `
             <div style="margin-top:10px;">
               <label>身長(cm)</label>
               <input type="number" class="p-height" min="50" max="250" required>
@@ -878,9 +886,21 @@ window.onload = function() {
             <div style="margin-top:10px;">
               <label>靴サイズ(cm)</label>
               <input type="number" class="p-shoe" min="10" max="40" step="0.5" required>
-            </div>
+            </div>` : '';
+      container.innerHTML += `
+        <div class="participant-card">
+          <label>${i}人目の氏名</label>
+          <input type="text" class="p-name" maxlength="50" required>${gear}
           </div>`;
     }
+    container.querySelectorAll('.participant-card').forEach((card, i) => {
+      if (!prev[i]) return;
+      card.querySelector('.p-name').value = prev[i].name;
+      if (needsGearSize) {
+        card.querySelector('.p-height').value = prev[i].height;
+        card.querySelector('.p-shoe').value = prev[i].shoe;
+      }
+    });
   }
 
   // --- 送信処理の修正 ---
@@ -909,11 +929,12 @@ window.onload = function() {
     const shoes = document.querySelectorAll('.p-shoe');
     
     names.forEach((n, i) => {
-      participants.push({ 
-        name: n.value.trim().substring(0, 50),
-        height: Number(heights[i].value),
-        shoe: Number(shoes[i].value) 
-      });
+      const p = { name: n.value.trim().substring(0, 50) };
+      if (needsGearSize) {
+        p.height = Number(heights[i].value);
+        p.shoe = Number(shoes[i].value);
+      }
+      participants.push(p);
     });
 
     // 予約データをまとめる
