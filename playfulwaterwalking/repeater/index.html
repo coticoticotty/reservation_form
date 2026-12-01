@@ -119,8 +119,11 @@
   .overview dd .sub:first-child{margin-top:0}
 
   /* ---------- cta ---------- */
-  .overview-cta{text-align:center;margin-top:56px}
-  .overview-cta .note{margin-top:20px}
+  .apply{max-width:620px;margin:56px auto 0;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:32px 22px;scroll-margin-top:80px}
+  .apply h3{font-family:var(--serif);font-weight:500;font-size:1.2rem;letter-spacing:.12em;color:var(--moss);margin-bottom:10px}
+  .apply-steps{list-style:none;text-align:left;display:inline-flex;flex-direction:column;gap:12px;margin:18px 0 6px}
+  .apply-steps li{display:flex;align-items:flex-start;gap:12px;line-height:1.7}
+  .apply-steps span{flex:none;width:26px;height:26px;border-radius:50%;background:var(--moss);color:#fff;display:grid;place-items:center;font-family:var(--latin);font-size:1rem;margin-top:1px}
 
   footer{padding:32px 0;text-align:center;font-size:.8rem;color:var(--muted)}
 
@@ -138,7 +141,7 @@
 
 <header class="site-header" id="header">
   <a class="logo" href="#top">Playful Water Walking</a>
-  <a class="btn small" href="https://liff.line.me/2010102166-omqmt59M">申し込む</a>
+  <a class="btn small" href="#apply">申し込む</a>
 </header>
 
 <!-- ============ HERO ============ -->
@@ -271,9 +274,15 @@
       <div class="row"><dt>開催の判断</dt><dd>雨天の場合は中止します。<br>川遊びのツアーは、気温や水量などから「川遊び日和」でないと判断した場合も中止します。<br><span class="note">主催者判断の中止は、参加費を全額返金いたします。</span></dd></div>
       <div class="row"><dt>キャンセル料</dt><dd>3日前〜前日：50％<br>当日・無連絡：100％<br>それ以前：無料</dd></div>
     </dl>
-    <div class="overview-cta reveal">
-      <a class="btn large" href="https://liff.line.me/2010102166-omqmt59M">ツアーに申し込む</a>
-      <p class="note">LINEの予約フォームが開きます。</p>
+    <div class="apply reveal" id="apply">
+      <h3>お申し込み方法</h3>
+      <p>お申し込みは、LINEのメニューから。</p>
+      <ol class="apply-steps">
+        <li><span>1</span>LINE公式アカウントのトーク画面を開く</li>
+        <li><span>2</span>画面下のメニューから「予約する」をタップ</li>
+        <li><span>3</span>予約フォームのカレンダーから日程を選んで申し込む</li>
+      </ol>
+      <p class="note">リピーター限定ツアーは、LINEのメニューから開いた予約フォームにのみ表示されます。</p>
     </div>
   </div>
 </section>
